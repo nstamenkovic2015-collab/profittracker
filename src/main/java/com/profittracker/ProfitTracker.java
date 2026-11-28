@@ -4,7 +4,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -191,37 +191,37 @@ public class ProfitTracker implements ClientModInitializer {
 
     private static void registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> {
-            dispatcher.register(ClientCommands.literal("start")
+            dispatcher.register(ClientCommandManager.literal("start")
                     .executes(c -> { requestBalance(Pending.START); return say(c, "§7Checking your balance..."); })
-                    .then(ClientCommands.argument("balance", StringArgumentType.greedyString())
+                    .then(ClientCommandManager.argument("balance", StringArgumentType.greedyString())
                             .executes(c -> withAmount(c, "balance", ProfitTracker::begin))));
 
-            dispatcher.register(ClientCommands.literal("profit")
+            dispatcher.register(ClientCommandManager.literal("profit")
                     .executes(c -> {
                         if (!active) return say(c, "§cNo session yet - type §e/start§c first.");
                         requestBalance(Pending.CHECK);
                         return say(c, "§7Checking your balance...");
                     })
-                    .then(ClientCommands.argument("balance", StringArgumentType.greedyString())
+                    .then(ClientCommandManager.argument("balance", StringArgumentType.greedyString())
                             .executes(c -> withAmount(c, "balance", b -> result(b, false)))));
 
-            dispatcher.register(ClientCommands.literal("stop")
+            dispatcher.register(ClientCommandManager.literal("stop")
                     .executes(c -> {
                         if (!active) return say(c, "§cNo session running.");
                         requestBalance(Pending.STOP);
                         return say(c, "§7Checking your balance...");
                     })
-                    .then(ClientCommands.argument("balance", StringArgumentType.greedyString())
+                    .then(ClientCommandManager.argument("balance", StringArgumentType.greedyString())
                             .executes(c -> withAmount(c, "balance", b -> result(b, true)))));
 
-            dispatcher.register(ClientCommands.literal("spent")
-                    .then(ClientCommands.argument("amount", StringArgumentType.greedyString())
+            dispatcher.register(ClientCommandManager.literal("spent")
+                    .then(ClientCommandManager.argument("amount", StringArgumentType.greedyString())
                             .executes(c -> manual(c, -1))));
-            dispatcher.register(ClientCommands.literal("earned")
-                    .then(ClientCommands.argument("amount", StringArgumentType.greedyString())
+            dispatcher.register(ClientCommandManager.literal("earned")
+                    .then(ClientCommandManager.argument("amount", StringArgumentType.greedyString())
                             .executes(c -> manual(c, 1))));
 
-            dispatcher.register(ClientCommands.literal("profitlog").executes(c -> {
+            dispatcher.register(ClientCommandManager.literal("profitlog").executes(c -> {
                 if (LOG.isEmpty()) return say(c, "Nothing tracked yet.");
                 say(c, "This session:");
                 for (Entry e : LOG) {
