@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "profittracker",
+  "version": "1.0.0",
+  "name": "Profit Tracker",
+  "description": "Use /start, buy, craft and sell, then /stop to see if you made a profit or lost money.",
+  "authors": ["You"],
+  "license": "MIT",
+  "icon": "assets/profittracker/icon.png",
+  "environment": "client",
+  "entrypoints": { "client": ["com.profittracker.ProfitTracker"] },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
